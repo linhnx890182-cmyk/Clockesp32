@@ -1,0 +1,29 @@
+name: Build NWatch firmware
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Unzip source
+        run: unzip -o nwatch-*.zip -d proj
+      - name: Build
+        working-directory: proj
+        run: pio run -e esp32-c3-supermini
+      - name: Collect binaries
+        run: |
+          mkdir out
+          cp proj/.pio/build/esp32-c3-supermini/firmware.bin out/
+          cp proj/.pio/build/esp32-c3-supermini/bootloader.bin out/
+          cp proj/.pio/build/esp32-c3-supermini/partitions.bin out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nwatch-bin
+          path: out/
